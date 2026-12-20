@@ -2,6 +2,12 @@
 
 A support-ticket bot for Discord servers, written in Python (discord.py 2).
 
+## Demo
+
+[![Discord Ticket Bot demo](https://img.youtube.com/vi/WlsHxOcQZuI/maxresdefault.jpg)](https://youtu.be/WlsHxOcQZuI)
+
+▶ Watch on YouTube: https://youtu.be/WlsHxOcQZuI
+
 ## Features
 
 - Ticket panel with an **Open ticket** button (`/ticket-panel`)
