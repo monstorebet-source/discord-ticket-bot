@@ -8,13 +8,27 @@ import io
 import os
 import asyncio
 from datetime import datetime, timezone
+from pathlib import Path
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
 
-load_dotenv()
+# .env is always read from the bot's own folder, whatever folder you start it from.
+# Works with files saved by Notepad in UTF-8, UTF-8 with BOM or "Unicode" (UTF-16).
+ENV_PATH = Path(__file__).resolve().with_name(".env")
+
+
+def load_env_file() -> None:
+    if not ENV_PATH.exists():
+        return
+    raw = ENV_PATH.read_bytes()
+    encoding = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    load_dotenv(stream=io.StringIO(raw.decode(encoding)), override=True)
+
+
+load_env_file()
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = int(os.getenv("GUILD_ID", "0") or 0)              # optional: instant slash-command sync
@@ -174,5 +188,9 @@ async def ticket_panel(interaction: discord.Interaction):
 
 if __name__ == "__main__":
     if not TOKEN:
-        raise SystemExit("DISCORD_TOKEN is missing. Copy .env.example to .env and paste your bot token there.")
+        if not ENV_PATH.exists():
+            raise SystemExit(f"No .env file found at {ENV_PATH}. "
+                             f"Copy .env.example to .env in this folder and paste your bot token there.")
+        raise SystemExit(f"Found {ENV_PATH}, but DISCORD_TOKEN in it is empty. "
+                         f"Add a line like DISCORD_TOKEN=your-token and save the file.")
     bot.run(TOKEN)
